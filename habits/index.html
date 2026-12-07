@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4532f">
+<meta name="description" content="4-month habit challenge with friends: exercise, juice, bath and study.">
+<title>Daily Habits</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Habits">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: upbeat and tidy, a daily check-in two friends look forward to
+   IDEA: the habit wall chart on a fridge, ticked every day and compared with a friend
+   PICTURE: today's four big tap tiles, then the 4-month heat calendar
+   COLOUR and TYPE: white ground, tomato band, one colour per habit; Lexend + Figtree
+   LAYOUT: sign-in card, then check-in first; stats and friends beside it on wide screens; calendar full width */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111114);--ink:light-dark(#18181d,#f2f1ee);--mute:light-dark(#66656b,#a6a5ab);--line:light-dark(#e7e5e2,#2c2c32);--card:light-dark(#f6f5f3,#1c1c21);--brand:#f4532f;--ex:#e8442a;--ju:#e89a0c;--ba:#1b95d4;--st:#6a4ae0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(4vw,16px)}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;margin:0;text-wrap:balance}
+button{font:inherit}button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.head{background:var(--brand);color:#fff;padding:18px 0 16px}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.head h1{font-weight:700;font-size:clamp(26px,4vw,36px);line-height:1.05}
+.sub{margin:6px 0 0;font-size:14px;opacity:.92}
+.hright{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#sync{flex:none;min-height:34px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;cursor:default}
+#sync[data-s=warn]{background:#fff;color:#b8321a;cursor:pointer}
+.acct{display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}
+.acct b{max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct button{min-height:32px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.6);background:none;color:#fff;font-size:13px;cursor:pointer}
+.prog{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:13px;font-weight:600}
+.bar{flex:1;height:8px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;border-radius:9px;transition:width .4s}
+#progTxt{white-space:nowrap}
+</style>
+<header class="head">
+  <div class="wrap hrow">
+    <div>
+      <h1>Daily Habits</h1>
+      <p class="sub">4-month challenge · 7 Dec 2026 – 6 Apr 2027</p>
+    </div>
+    <div class="hright">
+      <button id="sync" type="button" data-s="busy">Loading…</button>
+      <div class="acct" id="acct" hidden><span>Hi, <b id="acctName"></b></span><button id="signOut" type="button">Sign out</button></div>
+    </div>
+  </div>
+  <div class="wrap prog"><div class="bar"><i id="progBar"></i></div><span id="progTxt">Day 1 of 121</span></div>
+</header>
+
+<style>
+.gate{max-width:440px;margin:28px auto 48px;padding-inline:16px}
+.gate .card{background:var(--card);border-radius:22px;padding:22px}
+.gate h2{font-size:24px;font-weight:600;margin-bottom:6px}
+.gate p{margin:0 0 16px;color:var(--mute);font-size:15px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--bg);border:1px solid var(--line);margin-bottom:18px}
+.tabs button{min-height:42px;border:0;border-radius:10px;background:none;color:var(--ink);font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--brand);color:#fff}
+.field{display:block;margin-bottom:14px}
+.field span{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.field input{width:100%;height:50px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:17px Figtree,system-ui,sans-serif}
+.phone{display:flex;align-items:center;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.phone b{padding:0 4px 0 14px;font-weight:600;white-space:nowrap}
+.phone input{border:0;background:none}
+.go{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--brand);color:#fff;font:600 17px Lexend,system-ui,sans-serif;cursor:pointer;margin-top:4px}
+.go:disabled{opacity:.6;cursor:default}
+.err{color:#c0301a;font-size:14px;font-weight:600;margin:12px 0 0}
+.err:empty{display:none}
+.fine{font-size:13px;color:var(--mute);margin:16px 0 0}
+</style>
+<section class="gate" id="setup" hidden>
+  <div class="card">
+    <h2>Almost ready</h2>
+    <p>This app isn't connected to its database yet. Once Susruth adds the Firebase settings, refresh this page and you'll be able to sign in.</p>
+  </div>
+</section>
+
+<section class="gate" id="authBox" hidden>
+  <div class="card">
+    <h2 id="authTitle">Welcome back</h2>
+    <p id="authLead">Sign in with your mobile number and PIN.</p>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabIn" aria-selected="true">Sign in</button>
+      <button type="button" role="tab" id="tabJoin" aria-selected="false">New here? Join</button>
+    </div>
+    <form id="authForm" novalidate>
+      <label class="field" id="nameField" hidden><span>Your name</span><input id="fName" maxlength="40" autocomplete="nickname" placeholder="What friends call you"></label>
+      <label class="field"><span>Mobile number</span><span class="phone"><b>+91</b><input id="fPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" maxlength="16"></span></label>
+      <label class="field"><span id="pinLabel">6-digit PIN</span><input id="fPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" placeholder="••••••"></label>
+      <label class="field" id="pin2Field" hidden><span>Type the PIN again</span><input id="fPin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" placeholder="••••••"></label>
+      <button class="go" id="goBtn" type="submit">Sign in</button>
+      <p class="err" id="authErr" role="alert"></p>
+    </form>
+    <p class="fine">Your number is only used to sign in. Friends see your name and your ticks, never your number. Pick a PIN you'll remember: there's no reset by SMS.</p>
+  </div>
+</section>
+
+<style>
+main.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;padding-block:20px 48px}
+@media(min-width:900px){main.grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}.full{grid-column:1/-1}}
+.checkin{background:var(--card);border-radius:22px;padding:18px}
+.viewing{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px;margin-bottom:12px;font-size:14px}
+.viewing button{min-height:38px;padding:0 14px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.dnav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;margin-bottom:14px}
+.dnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.dnav button:disabled{opacity:.35;cursor:default}
+.dlabel{text-align:center}
+.dlabel strong{display:block;font:600 26px/1.1 Lexend,system-ui,sans-serif}
+.dlabel span{font-size:14px;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:560px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:120px;padding:12px 8px;border-radius:18px;border:2px solid color-mix(in srgb,var(--c) 40%,transparent);background:var(--bg);color:var(--ink);font:600 16px Lexend,system-ui,sans-serif;cursor:pointer}
+.tile svg{width:42px;height:42px;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.tile[aria-pressed=true] svg{stroke:#fff}
+.tile:disabled{cursor:default}
+.tile:disabled:not([aria-pressed=true]){opacity:.55}
+.tick{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;border:2px solid currentColor;opacity:.3}
+.tick::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid var(--c);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);opacity:0}
+.tile[aria-pressed=true] .tick{opacity:1;background:#fff;border-color:#fff}
+.tile[aria-pressed=true] .tick::after{opacity:1}
+.tile.pop{animation:pop .24s ease-out}
+@keyframes pop{45%{transform:scale(.93)}}
+.extras{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:12px;margin-top:14px}
+@media(max-width:480px){.extras{grid-template-columns:minmax(0,1fr)}}
+.lbl{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.stepper{display:flex;align-items:center;width:max-content;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.stepper button{width:46px;height:46px;border:0;background:none;color:var(--ink);font-size:22px;cursor:pointer}
+.stepper button:disabled{opacity:.35;cursor:default}
+.stepper output{min-width:64px;text-align:center;font:600 16px Lexend,system-ui,sans-serif;white-space:nowrap}
+.note input{width:100%;height:48px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:16px Figtree,system-ui,sans-serif}
+.note input:disabled{opacity:.6}
+.msg{margin:12px 0 0;font-size:14px;color:var(--mute)}
+.msg:empty{display:none}
+</style>
+<main class="wrap grid" id="app" hidden>
+  <section class="checkin" id="checkin" aria-label="Daily check-in">
+    <div class="viewing" id="viewing" hidden><span>Viewing <b id="vName"></b>'s tracker</span><button id="backMe" type="button">Back to mine</button></div>
+    <div class="dnav">
+      <button id="prev" type="button" aria-label="Previous day">‹</button>
+      <div class="dlabel"><strong id="dTitle">Today</strong><span id="dSub"></span></div>
+      <button id="next" type="button" aria-label="Next day">›</button>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="extras">
+      <div><span class="lbl">Study hours</span>
+        <div class="stepper"><button id="hMinus" type="button" aria-label="Less study time">−</button><output id="hVal">0 h</output><button id="hPlus" type="button" aria-label="More study time">+</button></div>
+      </div>
+      <label class="note"><span class="lbl">Note for the day</span><input id="note" maxlength="200" placeholder="How did today go?" autocomplete="off"></label>
+    </div>
+    <p class="msg" id="msg"></p>
+  </section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stat .l{display:block;font-size:13px;color:var(--mute)}
+.stat .v{display:block;margin-top:2px;font:700 clamp(24px,3vw,30px)/1.15 Lexend,system-ui,sans-serif;white-space:nowrap}
+.stat .u{font-size:13px;color:var(--mute)}
+.board{margin-top:22px}
+.board h2,.cal h2{font-size:20px;font-weight:600;margin-bottom:10px}
+#board{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#board button{width:100%;min-height:62px;display:grid;grid-template-columns:18px 40px minmax(0,1fr) auto 50px;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);text-align:left;cursor:pointer;font-size:15px}
+#board button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.rank{font-size:13px;color:var(--mute)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:hsl(var(--h) 62% 45%);color:#fff;font:700 16px Lexend,system-ui,sans-serif}
+.who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who small{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;gap:5px}
+.dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--c)}
+.dots i.y{background:var(--c)}
+.pct{text-align:right;font:700 17px Lexend,system-ui,sans-serif}
+@media(max-width:420px){.dots{display:none}#board button{grid-template-columns:14px 36px minmax(0,1fr) 46px}.av{width:36px;height:36px}}
+.hint{margin:10px 0 0;font-size:13px;color:var(--mute)}
+</style>
+  <section class="side" aria-label="Progress">
+    <div class="stats" id="stats"></div>
+    <div class="board">
+      <h2>You and your friends</h2>
+      <ol id="board"></ol>
+      <p class="hint" id="hint">Send this page's link to your friend on WhatsApp. They join with their mobile number and a PIN, and show up here after their first tick.</p>
+    </div>
+  </section>
+
+<style>
+.calhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.calhead h2{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-weight:500;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.month h3{font-size:15px;font-weight:600;margin-bottom:8px}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.mg>span,.mg>button{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.wd{color:var(--mute);aspect-ratio:auto!important;padding-bottom:2px}
+.out{color:var(--mute);opacity:.35}
+.d{border:0;padding:0;cursor:pointer;color:var(--ink);background:color-mix(in srgb,var(--hc,var(--brand)) var(--lv,0%),var(--card))}
+.d.hi{color:#fff;font-weight:600}
+.d.fut{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.d.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.d.sel{outline:3px solid var(--ink);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:16px;font-size:13px;color:var(--mute)}
+.legend i{width:16px;height:16px;border-radius:4px;background:color-mix(in srgb,var(--hc,var(--brand)) var(--lv),var(--card))}
+</style>
+  <section class="cal full" aria-label="Calendar">
+    <div class="calhead"><h2>4-month calendar</h2><div class="chips" id="filters"></div></div>
+    <div class="months" id="months"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+</main>
+
+<script type="module">
+const FB='https://www.gstatic.com/firebasejs/12.19.0/';
+const START=new Date(2026,11,7),N=121;
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const KEYS=Array.from({length:N},(_,i)=>key(addD(START,i)));
+const END=addD(START,N-1);
+const HAB=[
+  {k:'e',n:'Exercise',c:'var(--ex)',i:'<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>'},
+  {k:'j',n:'Juice',c:'var(--ju)',i:'<path d="M6.5 8.5h11l-1.3 12.5H7.8z"/><path d="M12.5 8.5 14.5 3h3"/><path d="M7 13h10"/>'},
+  {k:'b',n:'Bath',c:'var(--ba)',i:'<path d="M12 3c3.2 4.2 5.5 7 5.5 10.2a5.5 5.5 0 0 1-11 0C6.5 10 8.8 7.2 12 3z"/><path d="M9.5 14a2.5 2.5 0 0 0 2.5 2.5"/>'},
+  {k:'s',n:'Study',c:'var(--st)',i:'<path d="M2.5 5.5h6A3.5 3.5 0 0 1 12 9v11a3 3 0 0 0-3-3H2.5z"/><path d="M21.5 5.5h-6A3.5 3.5 0 0 0 12 9v11a3 3 0 0 1 3-3h6.5z"/>'}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clampI=i=>Math.min(Math.max(i,0),N-1);
+const todayIdx=()=>{const t=new Date();return Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-START)/864e5)};
+const fmtH=h=>String(Math.round(h*10)/10);
+
+let auth=null,db=null,au=null,fs=null,unsub=null;
+let me=null,mode='connecting',syncS='busy',pendingName='',fallbackName='Friend';
+const people=new Map();
+let viewing=null,sel=clampI(todayIdx()),filter='all';
+const dirtyKeys=new Set();let writing=false,tmr=0,slowT=0;
+
+const who=()=>viewing||me;
+const mine=()=>people.get(me);
+const rec=(u,i)=>{const p=people.get(u);return (p&&p.days[KEYS[i]])||{}};
+const score=r=>HAB.reduce((a,h)=>a+(r[h.k]?1:0),0);
+const nameOf=u=>u===me?'You':((people.get(u)||{}).name||'Friend');
+const hue=u=>{let h=0;for(const c of u)h=(h*31+c.charCodeAt(0))%360;return h};
+const show=id=>{for(const s of ['setup','authBox','app'])$(s).hidden=s!==id};
+
+function clean(days){const out={};if(!days||typeof days!=='object')return out;
+  for(const k of Object.keys(days)){if(!/^\d{4}-\d\d-\d\d$/.test(k))continue;const v=days[k]||{},r={};
+    for(const h of HAB)if(v[h.k]===true)r[h.k]=true;
+    const hr=Number(v.h);if(hr>0&&hr<=24)r.h=Math.round(hr*2)/2;
+    if(typeof v.n==='string'&&v.n)r.n=v.n.slice(0,200);
+    if(Object.keys(r).length)out[k]=r}
+  return out}
+const cleanName=n=>typeof n==='string'?n.trim().slice(0,40):'';
+
+function stats(u){const t=todayIdx();let tot=0,hrs=0,perf=0,best=0,run=0;
+  for(let i=0;i<N;i++){const r=rec(u,i),s=score(r);tot+=s;hrs+=Number(r.h)||0;if(s===4){perf++;run++;if(run>best)best=run}else run=0}
+  let i=clampI(t),cur=0;if(score(rec(u,i))<4)i--;while(i>=0&&score(rec(u,i))===4){cur++;i--}
+  const el=Math.min(Math.max(t+1,1),N);
+  return{tot,hrs,perf,best,cur,pct:Math.min(100,Math.round(tot/(el*4)*100))}}
+
+function setSync(text,s){syncS=s;const b=$('sync');b.textContent=text;b.dataset.s=s}
+function canEdit(){return !!me&&who()===me&&mode==='live'&&sel<=todayIdx()}
+
+function renderDay(){const u=who(),r=rec(u,sel),t=todayIdx(),ed=canEdit(),s=score(r),d=addD(START,sel);
+  $('dTitle').textContent=sel===t?'Today':sel===t-1?'Yesterday':sel===t+1?'Tomorrow':d.toLocaleDateString('en-IN',{weekday:'long'});
+  $('dSub').textContent=d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})+' · Day '+(sel+1)+' of '+N+' · '+s+' of 4 done';
+  $('tiles').innerHTML=HAB.map(h=>`<button type="button" class="tile" data-k="${h.k}" aria-pressed="${!!r[h.k]}" style="--c:${h.c}" ${ed?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true">${h.i}</svg><span>${h.n}</span><b class="tick" aria-hidden="true"></b></button>`).join('');
+  $('hVal').textContent=fmtH(Number(r.h)||0)+' h';
+  $('hMinus').disabled=!ed||!(Number(r.h)>0);$('hPlus').disabled=!ed||Number(r.h)>=16;
+  const note=$('note');note.disabled=!ed;if(document.activeElement!==note)note.value=r.n||'';
+  $('prev').disabled=sel===0;$('next').disabled=sel===N-1;
+  $('viewing').hidden=u===me;$('vName').textContent=nameOf(u);
+  let m='';
+  if(mode==='connecting')m='Loading your tracker…';
+  else if(mode==='blocked')m='The database isn’t accepting data yet. Susruth needs to publish the Firestore rules.';
+  else if(u===me&&sel>t)m='This day hasn’t come yet. Come back then to tick it off.';
+  $('msg').textContent=m}
+
+function renderStats(){const s=stats(who());
+  const items=[['All-4 streak',s.cur,s.cur===1?'day':'days'],['Best streak',s.best,s.best===1?'day':'days'],['Completion',s.pct+'%','so far'],['Study',fmtH(s.hrs),'hours'],['Perfect days',s.perf,'of '+N]];
+  $('stats').innerHTML=items.map(([l,v,u])=>`<div class="stat"><span class="l">${l}</span><span class="v">${esc(v)}</span><span class="u">${u}</span></div>`).join('')}
+
+function renderBoard(){const t=clampI(todayIdx());
+  const rows=[...people.keys()].map(u=>Object.assign({u,r:rec(u,t)},stats(u))).sort((a,b)=>b.pct-a.pct||b.cur-a.cur);
+  $('board').innerHTML=rows.map((x,i)=>{const nm=nameOf(x.u),full=x.u===me?((mine()||{}).name||'You'):nm;return `<li><button type="button" data-u="${esc(x.u)}" class="${x.u===who()?'on':''}"><span class="rank">${i+1}</span><span class="av" style="--h:${hue(x.u)}">${esc(full.slice(0,1).toUpperCase())}</span><span class="who"><b>${esc(nm)}</b><small>${x.cur}-day streak · ${fmtH(x.hrs)} h study</small></span><span class="dots" aria-label="Today">${HAB.map(h=>`<i style="--c:${h.c}" class="${x.r[h.k]?'y':''}" title="${h.n}"></i>`).join('')}</span><span class="pct">${x.pct}%</span></button></li>`}).join('');
+  $('hint').hidden=rows.length>1}
+
+function renderCal(){const u=who(),t=todayIdx(),hb=HAB.find(h=>h.k===filter);
+  $('filters').innerHTML=[['all','All habits'],...HAB.map(h=>[h.k,h.n])].map(([k,n])=>`<button type="button" data-f="${k}" aria-pressed="${filter===k}">${n}</button>`).join('');
+  const months=[];for(let y=START.getFullYear(),m=START.getMonth();;){months.push([y,m]);if(y===END.getFullYear()&&m===END.getMonth())break;if(++m>11){m=0;y++}}
+  $('months').innerHTML=months.map(([y,m])=>{const first=new Date(y,m,1),off=(first.getDay()+6)%7,dim=new Date(y,m+1,0).getDate();
+    let c=['M','T','W','T','F','S','S'].map(w=>`<span class="wd">${w}</span>`).join('')+'<span></span>'.repeat(off);
+    for(let d=1;d<=dim;d++){const i=Math.round((new Date(y,m,d)-START)/864e5);
+      if(i<0||i>=N){c+=`<span class="out">${d}</span>`;continue}
+      const r=rec(u,i),s=score(r),lv=hb?(r[hb.k]?100:0):s*25;
+      const cls=['d',i>t?'fut':'',i===t?'today':'',i===sel?'sel':'',lv>=75?'hi':''].join(' ');
+      c+=`<button type="button" class="${cls}" data-i="${i}" style="--lv:${lv}%${hb?';--hc:'+hb.c:''}" aria-label="${KEYS[i]}, ${s} of 4 done">${d}</button>`}
+    return `<div class="month"><h3>${first.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</h3><div class="mg">${c}</div></div>`}).join('');
+  $('legend').innerHTML=hb?`<i style="--lv:0%;--hc:${hb.c}"></i> Not done <i style="--lv:100%;--hc:${hb.c}"></i> ${hb.n} done`:'Habits done: '+[0,1,2,3,4].map(n=>`<i style="--lv:${n*25}%"></i>`).join('')+' 0 to 4 · outlined day is today'}
+
+function renderTop(){const t=todayIdx(),day=Math.min(Math.max(t+1,0),N);
+  $('progBar').style.width=(day/N*100)+'%';$('progTxt').textContent=t<0?'Starts 7 Dec':t>=N?'Challenge complete':'Day '+day+' of '+N}
+function render(){renderTop();if(!me)return;
+  $('acctName').textContent=(mine()&&mine().name)||fallbackName;
+  renderDay();renderStats();renderBoard();renderCal()}
+
+function setRec(patch){const d=mine().days,k=KEYS[sel];
+  const r=Object.assign({},d[k],patch);for(const p of Object.keys(r))if(r[p]===false||r[p]===0||r[p]==='')delete r[p];
+  if(Object.keys(r).length)d[k]=r;else delete d[k];
+  dirtyKeys.add(k);setSync('Saving…','busy');clearTimeout(tmr);tmr=setTimeout(flush,700);render()}
+
+async function flush(){if(writing||!me||!dirtyKeys.size)return;writing=true;let failed=false;
+  while(dirtyKeys.size){const ks=[...dirtyKeys];dirtyKeys.clear();const days={};
+    for(const k of ks){const r=mine().days[k]||{};days[k]={e:!!r.e,j:!!r.j,b:!!r.b,s:!!r.s,h:Number(r.h)||0,n:r.n||''}}
+    const body={days,updated:fs.serverTimestamp()};const nm=mine().name;if(nm)body.name=nm;
+    clearTimeout(slowT);slowT=setTimeout(()=>setSync('Saved on phone · syncing when online','busy'),5000);
+    try{await fs.setDoc(fs.doc(db,'trackers',me),body,{merge:true})}
+    catch(e){for(const k of ks)dirtyKeys.add(k);failed=true;
+      if(e&&e.code==='permission-denied'){mode='blocked';setSync('Not allowed','warn')}else setSync('Not saved · tap to retry','warn');break}}
+  clearTimeout(slowT);writing=false;if(!failed){setSync('Saved','ok');if(dirtyKeys.size)flush()}render()}
+
+function startUser(u){me=u.uid;viewing=null;mode='connecting';
+  const digits=(u.email||'').replace(/\D/g,'');fallbackName='Friend '+digits.slice(-4);
+  people.clear();people.set(me,{name:pendingName,days:{}});
+  show('app');setSync('Connecting…','busy');render();
+  if(pendingName){dirtyKeys.add(KEYS[clampI(todayIdx())]);pendingName='';flush()}
+  const loadT=setTimeout(()=>{if(mode==='connecting')setSync('Still connecting…','busy')},10000);
+  unsub=fs.onSnapshot(fs.collection(db,'trackers'),snap=>{
+    for(const d of snap.docs){if(d.id===me&&(dirtyKeys.size||writing))continue;const v=d.data()||{};
+      const nm=cleanName(v.name)||(d.id===me?(mine().name||''):'');people.set(d.id,{name:nm,days:clean(v.days)})}
+    for(const ch of snap.docChanges())if(ch.type==='removed'&&ch.doc.id!==me)people.delete(ch.doc.id);
+    if(!people.has(me))people.set(me,{name:'',days:{}});
+    if(viewing&&!people.has(viewing))viewing=null;
+    if(mode==='connecting'){mode='live';if(!snap.metadata.fromCache){clearTimeout(loadT)}if(syncS==='busy'&&!writing&&!dirtyKeys.size)setSync(snap.metadata.fromCache?'Offline · saved on phone':'Synced',snap.metadata.fromCache?'busy':'ok')}
+    else if(!snap.metadata.fromCache&&syncS!=='warn'&&!writing&&!dirtyKeys.size)setSync('Synced','ok');
+    render()
+  },err=>{clearTimeout(loadT);if(err&&err.code==='permission-denied'){mode='blocked';setSync('Database not ready','warn')}else{mode='live';setSync('Not syncing','warn')}render()})}
+
+function stopUser(){if(unsub){unsub();unsub=null}me=null;people.clear();dirtyKeys.clear();$('acct').hidden=true}
+
+/* ---- sign in / join ---- */
+let joining=false;
+function setTab(j){joining=j;$('tabIn').setAttribute('aria-selected',!j);$('tabJoin').setAttribute('aria-selected',j);
+  $('nameField').hidden=!j;$('pin2Field').hidden=!j;$('goBtn').textContent=j?'Join the challenge':'Sign in';
+  $('authTitle').textContent=j?'Join the challenge':'Welcome back';
+  $('authLead').textContent=j?'Pick a name friends will see, your mobile number and a 6-digit PIN.':'Sign in with your mobile number and PIN.';
+  $('pinLabel').textContent=j?'Choose a 6-digit PIN':'6-digit PIN';$('fPin').autocomplete=j?'new-password':'current-password';$('authErr').textContent=''}
+function phoneToEmail(raw){let d=String(raw).replace(/\D/g,'');if(d.length===11&&d[0]==='0')d=d.slice(1);if(d.length===10)d='91'+d;
+  if(d.length<11||d.length>15)return null;return 'p'+d+'@habits.example.com'}
+const AUTH_ERR={'auth/email-already-in-use':'This number already has an account. Tap Sign in instead.','auth/invalid-credential':'That number and PIN don’t match. New here? Tap Join.','auth/invalid-login-credentials':'That number and PIN don’t match. New here? Tap Join.','auth/wrong-password':'That number and PIN don’t match.','auth/user-not-found':'No account for this number yet. Tap Join.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/network-request-failed':'No internet connection. Check it and try again.','auth/operation-not-allowed':'Sign-in isn’t switched on in Firebase yet (Email/Password).','auth/configuration-not-found':'Sign-in isn’t set up in Firebase yet.'};
+
+$('tabIn').addEventListener('click',()=>setTab(false));
+$('tabJoin').addEventListener('click',()=>setTab(true));
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();const err=$('authErr');err.textContent='';
+  const email=phoneToEmail($('fPhone').value),pin=$('fPin').value,name=$('fName').value.trim();
+  if(joining&&!name){err.textContent='Add your name so friends know who you are.';return}
+  if(!email){err.textContent='Enter your 10-digit mobile number.';return}
+  if(!/^\d{6}$/.test(pin)){err.textContent='The PIN must be exactly 6 digits.';return}
+  if(joining&&pin!==$('fPin2').value){err.textContent='The two PINs don’t match.';return}
+  if(!auth){err.textContent='Still loading. Try again in a moment.';return}
+  const b=$('goBtn'),label=b.textContent;b.disabled=true;b.textContent='Please wait…';
+  try{if(joining){pendingName=name.slice(0,40);await au.createUserWithEmailAndPassword(auth,email,pin)}else await au.signInWithEmailAndPassword(auth,email,pin)}
+  catch(x){pendingName='';const c=x&&x.code||'';err.textContent=AUTH_ERR[c]||(c.startsWith('auth/api-key')?'The app’s Firebase settings are wrong.':'Something went wrong ('+(c||'unknown')+'). Try again.')}
+  finally{b.disabled=false;b.textContent=label}});
+$('signOut').addEventListener('click',()=>{if(auth)au.signOut(auth)});
+
+/* ---- tracker controls ---- */
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||b.disabled)return;
+  const k=b.dataset.k;setRec({[k]:!rec(me,sel)[k]});const nb=$('tiles').querySelector(`[data-k="${k}"]`);if(nb){nb.classList.add('pop');nb.focus()}});
+$('hMinus').addEventListener('click',()=>{if(canEdit())setRec({h:Math.max(0,(Number(rec(me,sel).h)||0)-0.5)})});
+$('hPlus').addEventListener('click',()=>{if(canEdit())setRec({h:Math.min(16,(Number(rec(me,sel).h)||0)+0.5)})});
+$('note').addEventListener('input',e=>{if(canEdit())setRec({n:e.target.value.slice(0,200)})});
+$('prev').addEventListener('click',()=>{sel=clampI(sel-1);render()});
+$('next').addEventListener('click',()=>{sel=clampI(sel+1);render()});
+$('backMe').addEventListener('click',()=>{viewing=null;render()});
+$('board').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;viewing=b.dataset.u===me?null:b.dataset.u;render()});
+$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;renderCal()});
+$('months').addEventListener('click',e=>{const b=e.target.closest('.d');if(!b)return;sel=Number(b.dataset.i);render();
+  if(innerWidth<900)$('checkin').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
+$('sync').addEventListener('click',()=>{if(syncS==='warn'&&me&&mode!=='blocked'){for(const k of Object.keys(mine().days))dirtyKeys.add(k);flush()}});
+document.addEventListener('keydown',e=>{if(!me||(e.target.closest&&e.target.closest('input')))return;
+  if(e.key==='ArrowLeft'&&sel>0){sel--;render()}else if(e.key==='ArrowRight'&&sel<N-1){sel++;render()}});
+let lastT=todayIdx();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;const t=todayIdx();
+  if(t!==lastT){if(sel===clampI(lastT))sel=clampI(t);lastT=t}render()});
+
+/* ---- start ---- */
+renderTop();
+(async()=>{let cfg=null;
+  try{({firebaseConfig:cfg}=await import('./firebase-config.js'))}catch(e){}
+  if(!cfg||!cfg.apiKey||/^PASTE/.test(cfg.apiKey)||!cfg.projectId){show('setup');setSync('Setup needed','warn');return}
+  let appM;
+  try{[appM,au,fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')])}
+  catch(e){show('setup');$('setup').querySelector('p').textContent='Couldn’t load the app. Check your internet connection and refresh.';setSync('Offline','warn');return}
+  const app=appM.initializeApp(cfg);auth=au.getAuth(app);
+  try{db=fs.initializeFirestore(app,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})}catch(e){db=fs.getFirestore(app)}
+  au.onAuthStateChanged(auth,u=>{if(u){$('acct').hidden=false;startUser(u)}else{stopUser();show('authBox');setSync('Signed out','busy');setTab(false)}});
+})();
+</script>
+</body>
+</html>
